@@ -1,0 +1,85 @@
+{
+  "protected_artifacts": {
+    "count": 81,
+    "changed": []
+  },
+  "raw_summary_validation": {
+    "samples": 300,
+    "configurations": 30,
+    "maximum_absolute_error": 4.999947122996673e-10
+  },
+  "benchmark_cells_checked": 15,
+  "discussion_metrics_checked": 13,
+  "rgb": {
+    "dimensions": [
+      1086,
+      1448
+    ],
+    "pixels": 1572528,
+    "bytes": 4717584,
+    "blocks": 294849,
+    "recovery": "PASS",
+    "mismatched_bytes": 0,
+    "mismatched_pixels": 0,
+    "mse": 0,
+    "psnr": "infinity",
+    "original_sha256": "61ec18501b6e71360705ea01db22928d1ae696466dd961bdad801b15d909bcee"
+  },
+  "caption_placement": {
+    "tables": "above",
+    "figures": "below"
+  },
+  "docx": {
+    "chapters": [
+      "CHƯƠNG 1. GIỚI THIỆU",
+      "CHƯƠNG 2. CƠ SỞ THUẬT TOÁN VÀ PHÂN TÍCH SONG SONG",
+      "CHƯƠNG 3. TRIỂN KHAI OPENMP",
+      "CHƯƠNG 4. THỰC NGHIỆM VÀ PHÂN TÍCH HIỆU NĂNG",
+      "CHƯƠNG 5. RGB DEMO, KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN"
+    ],
+    "tables": 4,
+    "automatic_toc": true
+  },
+  "header_footer": {
+    "header": "none",
+    "footer": "page number only"
+  },
+  "format": {
+    "page": "A4",
+    "font": "Times New Roman",
+    "body_pt": 13,
+    "headings_pt": [
+      16,
+      14,
+      13
+    ],
+    "heading_bold": true
+  },
+  "incorrect_cpu_references": {
+    "source": 0,
+    "docx": 0,
+    "pdf": 0
+  },
+  "toc_entries_checked": 27,
+  "references": {
+    "figures": 6,
+    "numbered_tables": 4,
+    "missing": 0,
+    "caption_occurrences": "PASS"
+  },
+  "pdf_font_embedding": "Times New Roman regular/bold embedded",
+  "horizontal_text_overflow": 0,
+  "pages": 25,
+  "status": "PASS",
+  "visual_review": {
+    "pages_reviewed": 25,
+    "blank_pages": 0,
+    "clipped_figures_or_tables": 0,
+    "detached_captions": 0,
+    "status": "PASS"
+  },
+  "deliverable_sha256": {
+    "FINAL_REPORT.docx": "fc531552b93e8e9bdd38daf3553e32542005102682b982c7402ac682595da95b",
+    "FINAL_REPORT.pdf": "096e0deeb575812ec364dd7a54a98781436a5077a99f75add25130c22a23d450"
+  }
+}

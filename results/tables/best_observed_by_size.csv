@@ -1,0 +1,6 @@
+data_size_mib,min_runtime_implementation,min_runtime_threads,min_mean_runtime_ms,max_throughput_implementation,max_throughput_threads,max_mean_throughput_mib_s,max_speedup_implementation,max_speedup_threads,max_speedup_vs_seq
+1,openmp,16,2.124724600,openmp,16,478.257459918,openmp,16,3.714655208
+4,openmp,16,6.448926400,openmp,16,645.874916283,openmp,16,5.266258319
+16,openmp,16,20.496192100,openmp,16,782.624826740,openmp,16,6.649610744
+64,openmp,16,79.532736700,openmp,16,805.381307995,openmp,16,6.215046435
+256,openmp,16,331.549848500,openmp,16,776.414435060,openmp,16,5.941320504

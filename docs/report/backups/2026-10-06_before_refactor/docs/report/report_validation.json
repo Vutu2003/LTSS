@@ -1,0 +1,67 @@
+{
+  "protected_artifacts": {
+    "count": 46,
+    "changed": []
+  },
+  "unchanged_content_tables": 13,
+  "raw_summary_validation": {
+    "samples": 300,
+    "configurations": 30,
+    "maximum_absolute_error": 4.999947122996673e-10
+  },
+  "benchmark_cells_checked": 143,
+  "rgb": {
+    "dimensions": [
+      1086,
+      1448
+    ],
+    "pixels": 1572528,
+    "bytes": 4717584,
+    "blocks": 294849,
+    "recovery": "PASS",
+    "mismatched_bytes": 0,
+    "mismatched_pixels": 0,
+    "mse": 0,
+    "psnr": "infinity",
+    "original_sha256": "61ec18501b6e71360705ea01db22928d1ae696466dd961bdad801b15d909bcee"
+  },
+  "docx": {
+    "chapters": [
+      "CHƯƠNG 1. GIỚI THIỆU VÀ TỔNG QUAN ĐỀ TÀI",
+      "CHƯƠNG 2. CƠ SỞ LÝ THUYẾT AES-CTR VÀ THIẾT KẾ THUẬT TOÁN",
+      "CHƯƠNG 3. SONG SONG HÓA BẰNG OPENMP VÀ HIỆN THỰC",
+      "CHƯƠNG 4. PHƯƠNG PHÁP THỰC NGHIỆM VÀ PHÂN TÍCH HIỆU NĂNG",
+      "CHƯƠNG 5. TRÌNH DIỄN ẢNH RGB, KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN"
+    ],
+    "tables": 16,
+    "automatic_toc": true
+  },
+  "incorrect_cpu_references": {
+    "source": 0,
+    "docx": 0,
+    "pdf": 0
+  },
+  "toc_entries_checked": 26,
+  "references": {
+    "figures": 17,
+    "numbered_tables": 14,
+    "missing": 0,
+    "lists_page_numbers": "PASS"
+  },
+  "pages": 39,
+  "status": "PASS",
+  "pdf_visual_inspection": {
+    "status": "PASS",
+    "pages_reviewed": 39,
+    "blank_pages": 0,
+    "horizontal_margin_violations": 0,
+    "final_render_difference_pages": [
+      18
+    ],
+    "final_changed_page_reviewed": true
+  },
+  "output_sha256": {
+    "Final_Report_AES_OpenMP.docx": "085ed80414dd110eabdae866e6a5761821e7003bceff3a84a9d8c3fd56355519",
+    "Final_Report_AES_OpenMP.pdf": "35e804dfc9bdefc60e6c7d4251964ef147c7f2c5a6577a1bc33ec96fcc2eaf88"
+  }
+}

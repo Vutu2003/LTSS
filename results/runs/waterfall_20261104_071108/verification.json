@@ -1,0 +1,50 @@
+{
+  "status": "PASS",
+  "completed_at": "2026-11-04T07:17:25.597647+07:00",
+  "source": {
+    "source_file": "data/input/waterfall.jpg",
+    "source_format": "JPEG",
+    "source_sha256": "dd314981dcf722b4cd621c6c92c7afb9406ad5985c9e225935da7e9ef2646847",
+    "decoded_rgb_png": "data/input/waterfall_rgb.png",
+    "width": 1600,
+    "height": 900,
+    "rgb_bytes": 4320000,
+    "decoded_rgb_sha256": "db5b9bec605ebdcd0c5eeb6926885652c9f07beb9ad7ae0804e2c1cd31b196d0",
+    "normalization_preserves_decoded_pixels": true
+  },
+  "ctest": "3/3 PASS; see pipeline.log",
+  "jpeg_container_recovery": "byte-identical for sequential and OpenMP",
+  "rgb_recovery": "byte-identical to JPEG decoded RGB",
+  "threads_verified": [
+    1,
+    2,
+    4,
+    8,
+    16
+  ],
+  "mismatched_pixels": 0,
+  "mse": 0,
+  "benchmark_samples": 300,
+  "benchmark_configurations": 30,
+  "performance_figures": 9,
+  "compiler": "GNU 15.2.0",
+  "standard_benchmark_input": "synthetic deterministic data, independently of waterfall.jpg",
+  "benchmark_retry": "Initial sandbox shell terminated with exit 143 at 256 MiB; first retry CSV had overlapping writes from surviving process. Final complete matrix rerun outside sandbox into a separate file, validated before publication.",
+  "historical_reports": "Existing FINAL_REPORT.docx/PDF and docs/report were not regenerated and describe the previous dataset.",
+  "sha256": {
+    "data/input/waterfall.jpg": "dd314981dcf722b4cd621c6c92c7afb9406ad5985c9e225935da7e9ef2646847",
+    "results/demo/rgb_demo_comparison.png": "d219c3849bd7408c7f87497ca441b6be3fc9411820b9d8f69ba4b3a842338c5b",
+    "results/demo/recovered_rgb.png": "65d0dd7c67708bd7e4b7c770b5e1095669313eae1c47abf5db8396d458ddd1ce",
+    "benchmarks/raw/aes_benchmark_raw.csv": "6d2b8d93dc485eb0ab00b4c6835ba754db313b613feb3ef57e16d4f59f1aa688",
+    "benchmarks/summary/aes_benchmark_summary.csv": "58054e23cc1c84cbec3d278f8e7eeb2af2a676961ec06d18285e0e4e27d80ceb",
+    "results/figures/efficiency_vs_threads.png": "affe245db2872c2dd9319068e3e43ba5499c27ab560f764ba2446fec148fda9a",
+    "results/figures/openmp_1thread_overhead.png": "9a5d1191be26a500418432145c4de4b54c2a48a2bdb4c9f9dfb6840e86aace91",
+    "results/figures/runtime_vs_data_size.png": "1effe7ac3abec3ad513b387e7d3af1c4e9efdb6a3a36050e5fcdc12aae45995b",
+    "results/figures/runtime_vs_threads.png": "c2917d4620777156b29925004486ed133a55c631645c6654c10b91efcd2178c7",
+    "results/figures/speedup_vs_data_size.png": "316bca9bada0076825108b9ab4e446f3c1e8143633297598955e11c3c1a9992c",
+    "results/figures/speedup_vs_threads.png": "d2a03998d92a6b566787959bee8f98df5929755aa2f7e6a160f2eceeb929abad",
+    "results/figures/throughput_vs_data_size.png": "fc7b54f94ca21770b9bf480efbeada9ace43aac2c7ba243ca20d468eaecd3236",
+    "results/figures/throughput_vs_threads.png": "5ed2e17e1c7a5cbeb42b62ea686375900db9f09ccc9be951d556c57f2ef39e97",
+    "results/figures/variability_cv.png": "0e96878f7ad73e79a2bb9b4efc380d3100491cbe138f342bfd0ab5d51af47871"
+  }
+}

@@ -1,0 +1,26 @@
+RGB AES-128-CTR image demonstration
+Source image: data/input/waterfall_rgb.png
+Source format: PNG
+Dimensions: 1600 x 900 x 3
+RGB byte layout: RGBRGBRGB... (3 bytes/pixel)
+RGB bytes: 4320000
+AES blocks: 270000
+Requested threads: 16
+Actual encryption threads: 16
+Actual decryption threads: 16
+Sequential vs OpenMP ciphertext: PASS
+Ciphertext differs from plaintext: PASS
+RGB pixel byte comparison: PASS
+Mismatched RGB bytes: 0
+Mismatched pixels: 0
+Mismatched channel values: 0
+MSE: 0
+PSNR: infinity
+DEMO TIMING — NOT FORMAL BENCHMARK RESULTS
+Sequential AES time: 33.870694 ms
+OpenMP AES time: 7.814167 ms
+OpenMP decryption time: 6.522513 ms
+Sequential throughput: 121.635 MiB/s
+OpenMP throughput: 527.231 MiB/s
+Output directory: /home/vutu/Desktop/LTSS/LTSS2/results/runs/waterfall_20261104_071108/threads_16
+WARNING: fixed development key/counter for academic reproducibility only; never reuse a CTR key/counter sequence in production.

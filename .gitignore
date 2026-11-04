@@ -1,0 +1,52 @@
+# CMake build directories and generated files
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+
+# Compiled artifacts and logs
+*.o
+*.obj
+*.a
+*.so
+*.exe
+*.out
+*.log
+
+# IDE and editor-local files
+.vscode/
+.idea/
+*.swp
+
+# Generated experiment data (keep the directory skeleton)
+benchmarks/raw/*
+!benchmarks/raw/.gitkeep
+!benchmarks/raw/aes_benchmark_raw.csv
+!benchmarks/raw/benchmark_metadata.json
+benchmarks/summary/*
+!benchmarks/summary/.gitkeep
+!benchmarks/summary/aes_benchmark_summary.csv
+!benchmarks/summary/dataset_validation.txt
+results/figures/*
+!results/figures/.gitkeep
+!results/figures/*.png
+results/tables/*
+!results/tables/.gitkeep
+!results/tables/*.csv
+!results/tables/*.md
+!results/tables/*.txt
+results/demo/*
+!results/demo/.gitkeep
+!results/demo/*.png
+!results/demo/*.md
+!results/demo/*.txt
+
+# Image datasets and generated image outputs
+data/input/*
+!data/input/.gitkeep
+data/encrypted/*
+!data/encrypted/.gitkeep
+data/decrypted/*
+!data/decrypted/.gitkeep

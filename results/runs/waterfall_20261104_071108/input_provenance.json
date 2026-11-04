@@ -1,0 +1,11 @@
+{
+  "source_file": "data/input/waterfall.jpg",
+  "source_format": "JPEG",
+  "source_sha256": "dd314981dcf722b4cd621c6c92c7afb9406ad5985c9e225935da7e9ef2646847",
+  "decoded_rgb_png": "data/input/waterfall_rgb.png",
+  "width": 1600,
+  "height": 900,
+  "rgb_bytes": 4320000,
+  "decoded_rgb_sha256": "db5b9bec605ebdcd0c5eeb6926885652c9f07beb9ad7ae0804e2c1cd31b196d0",
+  "normalization_preserves_decoded_pixels": true
+}

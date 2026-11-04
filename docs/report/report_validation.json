@@ -1,0 +1,98 @@
+{
+  "protected_artifacts": {
+    "count": 66,
+    "changed": []
+  },
+  "unrelated_sections_unchanged": {
+    "# CHƯƠNG 2.": true,
+    "# CHƯƠNG 3.": true,
+    "## 1.3 Mục tiêu": true,
+    "## 5.4 Giới hạn": true,
+    "references": true
+  },
+  "raw_summary_validation": {
+    "samples": 300,
+    "configurations": 30,
+    "maximum_absolute_error": 4.999947122996673e-10
+  },
+  "benchmark_cells_checked": 15,
+  "discussion_metrics_checked": 13,
+  "updated_headlines": {
+    "maximum_speedup": "6,650× tại 16 MiB/16 thread",
+    "maximum_mean_throughput": "805,381 MiB/s tại 64 MiB/16 thread",
+    "compiler": "GNU 15.2.0",
+    "cmake": "4.4.4"
+  },
+  "rgb": {
+    "source": "data/input/waterfall.jpg",
+    "dimensions": [
+      1600,
+      900
+    ],
+    "pixels": 1440000,
+    "bytes": 4320000,
+    "blocks": 270000,
+    "recovery": "PASS",
+    "mismatched_bytes": 0,
+    "mismatched_pixels": 0,
+    "mse": 0,
+    "psnr": "infinity",
+    "original_sha256": "db5b9bec605ebdcd0c5eeb6926885652c9f07beb9ad7ae0804e2c1cd31b196d0",
+    "jpeg_container_recovery": "byte-identical"
+  },
+  "caption_placement": {
+    "tables": "above",
+    "figures": "below"
+  },
+  "docx": {
+    "chapters": [
+      "CHƯƠNG 1. GIỚI THIỆU",
+      "CHƯƠNG 2. CƠ SỞ THUẬT TOÁN VÀ PHÂN TÍCH SONG SONG",
+      "CHƯƠNG 3. TRIỂN KHAI OPENMP",
+      "CHƯƠNG 4. THỰC NGHIỆM VÀ PHÂN TÍCH HIỆU NĂNG",
+      "CHƯƠNG 5. RGB DEMO, KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN"
+    ],
+    "tables": 4,
+    "automatic_toc": true
+  },
+  "header_footer": {
+    "header": "none",
+    "footer": "page number only"
+  },
+  "format": {
+    "page": "A4",
+    "font": "Times New Roman",
+    "body_pt": 13,
+    "headings_pt": [
+      16,
+      14,
+      13
+    ],
+    "heading_bold": true
+  },
+  "stale_data_references": 0,
+  "incorrect_cpu_references": {
+    "source": 0,
+    "docx": 0,
+    "pdf": 0
+  },
+  "toc_entries_checked": 27,
+  "references": {
+    "figures": 6,
+    "numbered_tables": 4,
+    "missing": 0,
+    "caption_occurrences": "PASS"
+  },
+  "pdf_font_embedding": "Times New Roman regular/bold embedded",
+  "horizontal_text_overflow": 0,
+  "pages": 25,
+  "status": "PASS",
+  "waterfall_image_embedded_in_docx": [
+    "word/media/image6.png"
+  ],
+  "output_sha256": {
+    "FINAL_REPORT.docx": "4334e7feeb940d3a362b60c6dbef91c344f2d897d9965c945e23017eb76ce4bd",
+    "FINAL_REPORT.pdf": "d3824d135e35315e8ef7908db40d5d27c2fb8c85815cea42f7479c4320ac6427",
+    "docs/report/final_report_content.md": "30d01c783777f39fa4c460eab43b0c4b4a9817444c6cd3909015bbf924e5ef3f"
+  }
+}

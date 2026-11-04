@@ -1,0 +1,10 @@
+status=PASS
+expected_rows=300
+actual_rows=300
+expected_configurations=30
+actual_configurations=30
+measured_runs_per_configuration=10
+missing_or_invalid_issue_count=0
+duplicate_runs=0
+invalid_times=0
+invalid_throughput=0

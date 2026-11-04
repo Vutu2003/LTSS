@@ -1,0 +1,235 @@
+--- before
++++ after
+@@ -6,7 +6,7 @@
+ 
+ AES-128 ở chế độ CTR là workload phù hợp để khảo sát vấn đề này. Mỗi khối dữ liệu sử dụng một bộ đếm riêng để tạo dòng khóa; khối sau không cần ciphertext của khối trước. Đề tài khai thác tính độc lập đó bằng OpenMP trong mô hình bộ nhớ chia sẻ. Công việc AES bên trong một khối được giữ nguyên, còn tập các khối được phân phối cho các thread của CPU.
+ 
+-Ảnh RGB cung cấp một đầu vào thực để kiểm chứng đường xử lý. Sau khi decode PNG, dữ liệu đưa vào thuật toán là một byte stream; việc song song hóa vẫn dựa trên khối AES-CTR, không phụ thuộc chiều rộng ảnh, hàng ảnh hoặc kênh màu. Demo bổ sung bằng chứng khôi phục dữ liệu chính xác, còn khả năng tăng tốc được đánh giá bằng benchmark với nhiều kích thước và số thread.
++Ảnh RGB cung cấp một đầu vào thực để kiểm chứng đường xử lý. Ảnh waterfall.jpg được decode JPEG rồi lưu thành PNG RGB trung gian; dữ liệu đưa vào thuật toán là một byte stream; việc song song hóa vẫn dựa trên khối AES-CTR, không phụ thuộc chiều rộng ảnh, hàng ảnh hoặc kênh màu. Demo bổ sung bằng chứng khôi phục dữ liệu chính xác, còn khả năng tăng tốc được đánh giá bằng benchmark với nhiều kích thước và số thread.
+ 
+ ## 1.2 Bài toán nghiên cứu
+ 
+@@ -14,7 +14,7 @@
+ 
+ Bài toán có hai yêu cầu. Thứ nhất, ciphertext của V1 phải bằng V0 byte-for-byte ở mọi thread count được kiểm tra; tăng tốc không được đánh đổi bằng sai khác kết quả. Thứ hai, lợi ích của OpenMP phải được định lượng bằng runtime, speedup, parallel efficiency và throughput, với baseline và ranh giới đo rõ ràng.
+ 
+-Một cấu hình hoàn thành nhanh hơn chưa đủ để kết luận scaling tốt. Khi số thread tăng gấp đôi, runtime có thể giảm nhưng speedup tăng ít hơn hai lần; parallel efficiency khi đó giảm. Báo cáo giữ cả những trường hợp không thuận lợi, gồm overhead OpenMP một thread, kết quả không đơn điệu ở 1 MiB và độ biến thiên cao ở một số cấu hình, để xác định phạm vi hữu ích của parallelism.
++Một cấu hình hoàn thành nhanh hơn chưa đủ để kết luận scaling tốt. Khi số thread tăng gấp đôi, runtime có thể giảm nhưng speedup tăng ít hơn hai lần; parallel efficiency khi đó giảm. Báo cáo giữ cả overhead OpenMP một thread ở phần lớn kích thước, lợi ích nhỏ khi tăng từ bốn lên tám thread ở 4 MiB và độ biến thiên cao ở một số cấu hình, để xác định phạm vi hữu ích của parallelism.
+ 
+ ## 1.3 Mục tiêu
+ 
+@@ -170,7 +170,7 @@
+ 
+ ## 3.4 Kiểm chứng correctness
+ 
+-Bằng chứng đúng đắn kết hợp known-answer tests với so sánh các phiên bản và kiểm tra khứ hồi. Các kết quả dưới đây lấy từ bộ kiểm thử và artifact hiện có; không phải số liệu mới được tạo trong quá trình biên tập báo cáo.
++Bằng chứng đúng đắn kết hợp known-answer tests với so sánh các phiên bản và kiểm tra khứ hồi. Các kết quả dưới đây lấy từ lần chạy lại project ngày 04/11/2026: build Release, 3/3 CTest targets đạt và artifact ảnh waterfall được kiểm chứng độc lập. Việc biên tập báo cáo sử dụng các kết quả đã ghi, không chạy lại benchmark.
+ 
+ TABLECAP: Bảng 3.2. Tổng hợp bằng chứng correctness
+ | Phép kiểm tra | Kết quả đã xác minh |
+@@ -190,7 +190,7 @@
+ 
+ ## 4.1 Môi trường, phương pháp đo và metrics
+ 
+-Máy benchmark là Intel Core i5-13400F: 10 physical cores gồm 6 P-core và 4 E-core, tổng cộng 16 hardware threads theo Intel official specification [6]. Kiểm tra cục bộ lscpu/procfs xác nhận model, 10 lõi và 16 logical CPUs. Hệ điều hành là Ubuntu Linux; hồ sơ thí nghiệm ghi GNU/G++ 13.3.0, CMake 3.28.3, C++17 và OpenMP 4.5 (_OPENMP=201511).
++Máy benchmark là Intel Core i5-13400F: 10 physical cores gồm 6 P-core và 4 E-core, tổng cộng 16 hardware threads theo Intel official specification [6]. Kiểm tra cục bộ lscpu/procfs xác nhận model, 10 lõi và 16 logical CPUs. Hệ điều hành là Ubuntu Linux; metadata của lần chạy mới ghi GNU/G++ 15.2.0, CMake 4.4.4, C++17 và OpenMP 4.5 (_OPENMP=201511). Bộ dữ liệu hoàn tất ngày 04/11/2026, thay cho các phép đo của phiên bản báo cáo trước.
+ 
+ Build Release sử dụng -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic; target OpenMP bổ sung -fopenmp. Không bật -march=native, -maes hoặc AES-NI intrinsic. Do đó thí nghiệm đánh giá thread-level parallelism của AES phần mềm, không đại diện thông lượng của thư viện mã hóa tối ưu bằng phần cứng.
+ 
+@@ -206,7 +206,7 @@
+ | Trong vùng đo | Transform CTR; counter; AES; XOR; overhead OpenMP của V1 |
+ | Ngoài vùng đo | I/O, sinh input, key expansion, verification, checksum, CSV |
+ 
+-Input và output được chuẩn bị trong RAM trước khi đo. Output đã đủ kích thước; lời gọi resize trong transform không cấp phát lại khi capacity đã đủ. Dữ liệu đầu vào có tính xác định để V0 và V1 xử lý cùng workload. Checksum quan sát output sau mỗi transform nằm ngoài ranh giới timing.
++Input và output được chuẩn bị trong RAM trước khi đo. Output đã đủ kích thước; lời gọi resize trong transform không cấp phát lại khi capacity đã đủ. Benchmark sinh dữ liệu tổng hợp có tính xác định để V0 và V1 xử lý cùng workload; ma trận này độc lập với ảnh waterfall.jpg dùng trong demo ở Chương 5. Checksum quan sát output sau mỗi transform nằm ngoài ranh giới timing.
+ 
+ Mỗi cấu hình có hai warm-up không ghi CSV và mười measured runs. Giữ toàn bộ mẫu, không loại outlier; độ lệch chuẩn dùng mẫu số n−1. Cấu hình được chạy theo thứ tự cố định: với mỗi size, đo V0 rồi V1 tại 1, 2, 4, 8, 16 thread. Affinity chưa được đặt tường minh; OMP_PROC_BIND và OMP_PLACES đều unset.
+ 
+@@ -218,118 +218,122 @@
+ 
+ Speedup S(p) > 1 thể hiện nhanh hơn V0; S(p)=p là đường tham chiếu tuyến tính. Parallel efficiency E(p) cho biết lợi ích chuẩn hóa trên số thread; efficiency có thể giảm trong khi runtime vẫn cải thiện. Dataset dùng MiB = 2²⁰ byte và throughput theo MiB/s.
+ 
+-Mean throughput là trung bình throughput của từng run, không phải DataSize chia cho mean runtime. Hai cách khác nhau do phép nghịch đảo thời gian, đặc biệt khi variance cao. Report giữ đúng cách tổng hợp của CSV; các giá trị hiển thị được làm tròn ba chữ số thập phân như báo cáo trước.
++Mean throughput là trung bình throughput của từng run, không phải DataSize chia cho mean runtime. Hai cách khác nhau do phép nghịch đảo thời gian, đặc biệt khi variance cao. Report giữ đúng cách tổng hợp của CSV; runtime, speedup và throughput được hiển thị với ba chữ số thập phân; efficiency dùng hai chữ số thập phân.
+ 
+ Với mỗi size, tổng workload được giữ cố định khi tăng thread count: đây là strong scaling. Quét năm size giúp đánh giá tác động của tải hữu hạn; không phải weak scaling vì công việc trên mỗi thread không được giữ cố định khi tăng p. Những giới hạn này cần được giữ khi diễn giải đường speedup.
+ 
+ ## 4.2 Runtime và cấu hình tốt nhất quan sát
+ 
+-Hình 4.1 đối chiếu mean runtime theo số thread ở năm kích thước. V0 không nằm trên trục thread của figure; runtime V0 được đối chiếu ở Bảng 4.2. Các điểm OMP1 giữ rõ chi phí của việc dùng runtime ngay cả khi chỉ yêu cầu một thread.
++Hình 4.1 đối chiếu mean runtime theo số thread ở năm kích thước. V0 không nằm trên trục thread của figure; runtime V0 được đối chiếu ở Bảng 4.2. Các điểm OMP1 cho phép quan sát chênh lệch giữa đường thực thi OpenMP và baseline chuyên biệt.
+ 
+ ![Hình 4.1. Runtime theo số thread và kích thước workload](results/figures/runtime_vs_threads.png){width=15.5}
+ 
+-V0 tăng gần tỷ lệ với dung lượng: 10,135 ms tại 1 MiB và 2.597,531 ms tại 256 MiB. OpenMP một thread chậm hơn baseline ở mọi size. Tăng lên hai thread giảm thời gian gần một nửa; từ bốn thread trở lên, lợi ích phụ thuộc workload rõ hơn.
++V0 tăng từ 7,893 ms tại 1 MiB lên 1.969,844 ms tại 256 MiB. Mean runtime của V1 giảm khi tăng từ một lên 16 thread ở cả năm size; cấu hình 16 thread có mean runtime thấp nhất trong mỗi nhóm. OMP1 chậm hơn V0 ở bốn size, riêng 16 MiB có mean thấp hơn V0 1,512%; sai khác này cần đọc cùng độ biến thiên, không xem là bằng chứng OpenMP không có overhead.
+ 
+ TABLECAP: Bảng 4.2. Cấu hình OpenMP có mean runtime thấp nhất
+ | Dữ liệu | V0 (ms) | V1 tốt nhất (thread: ms) | Speedup |
+ |---|---:|---:|---:|
+-| 1 MiB | 10,135 | 4T: 2,849 | 3,557× |
+-| 4 MiB | 40,702 | 16T: 7,397 | 5,502× |
+-| 16 MiB | 162,452 | 16T: 28,599 | 5,680× |
+-| 64 MiB | 653,163 | 16T: 107,946 | 6,051× |
+-| 256 MiB | 2.597,531 | 16T: 379,237 | 6,849× |
+-
+-**Tải 1 MiB:** mean runtime thấp nhất quan sát được ở bốn thread: 2,849 ms. Tám thread tăng lên 2,891 ms, còn 16 thread tăng lên 3,373 ms. Thêm worker không tiếp tục giảm mean runtime trong trường hợp này. Bảng dùng cấu hình bốn thread cho 1 MiB, không gán nhầm kết quả đó cho OMP16.
+-
+-**Tải 4–256 MiB:** mean runtime tiếp tục giảm đến 16 thread. Ở 256 MiB, V0 mất 2.597,531 ms, OMP8 mất 538,413 ms và OMP16 mất 379,237 ms. Cấu hình 16 thread đem lại latency computation thấp hơn tám thread, nhưng mức giảm nhỏ hơn yêu cầu của scaling tuyến tính khi số thread tăng gấp đôi.
+-
+-Các giá trị “tốt nhất” chỉ là minimum của mean trong ma trận hiện có. Mười samples không chứng minh thread count tối ưu cho mọi thời điểm, máy hoặc input. Trường hợp 1 MiB còn có variance cao ở 16 thread, nên cần phân biệt minimum mean của cấu hình với một sample riêng lẻ rất nhanh.
+-
+-Figure dùng trục runtime tuyến tính, nên đường 256 MiB quyết định phần lớn phạm vi trục và che bớt chênh lệch của input nhỏ. Bảng 4.2 và các giá trị 1 MiB được nêu riêng để giữ quan sát không đơn điệu. Không cần thêm figure runtime-versus-size vì cùng quan hệ đã được thể hiện qua các đường workload và bảng đại diện.
++| 1 MiB | 7,893 | 16T: 2,125 | 3,715× |
++| 4 MiB | 33,962 | 16T: 6,449 | 5,266× |
++| 16 MiB | 136,292 | 16T: 20,496 | 6,650× |
++| 64 MiB | 494,300 | 16T: 79,533 | 6,215× |
++| 256 MiB | 1.969,844 | 16T: 331,550 | 5,941× |
++
++**Tải 1 MiB:** mean runtime của OMP4, OMP8 và OMP16 lần lượt là 3,067; 2,451 và 2,125 ms. Khác với bộ dữ liệu cũ, lần đo này tiếp tục cải thiện đến 16 thread. Tuy nhiên tốc độ cải thiện giảm khi p lớn, và CV tại OMP4 là 33,782%, nên không suy từ thứ hạng mean ra một lựa chọn tối ưu ổn định cho mọi lần chạy.
++
++**Tải 4–256 MiB:** OMP16 tiếp tục có mean thấp nhất. Ở 4 MiB, OMP4 và OMP8 gần nhau: 10,802 so với 10,741 ms, chỉ giảm khoảng 0,567%; chênh lệch nhỏ hơn nhiều so với CV tương ứng 22,733% và 16,934%. Ở 256 MiB, V0 mất 1.969,844 ms, OMP8 mất 438,565 ms và OMP16 mất 331,550 ms. Gấp đôi worker từ tám lên 16 chỉ giảm runtime khoảng 24,401%, thay vì 50% như scaling tuyến tính.
++
++Các giá trị “tốt nhất” chỉ là minimum của mean trong ma trận hiện có. Mười samples không chứng minh thread count tối ưu cho mọi thời điểm, máy hoặc input. Mọi sample được giữ nguyên, kể cả các cấu hình biến thiên cao; không chọn một sample nhanh nhất để đại diện cấu hình.
++
++Figure dùng trục runtime tuyến tính, nên đường 256 MiB quyết định phần lớn phạm vi trục và che bớt chênh lệch của input nhỏ. Bảng 4.2 và các giá trị được nêu riêng bổ sung góc nhìn cho tải nhỏ; cùng quan hệ workload/runtime đã được biểu diễn bằng các đường và bảng này.
+ 
+ ## 4.3 Speedup và khoảng cách với tuyến tính
+ 
+-Hình 4.2 sử dụng V0 làm baseline và giữ đường lý tưởng S(p)=p. Đây là phép đối chiếu trực tiếp giữa tăng tốc đo được và tăng tốc tỷ lệ với số thread, không phải dự báo rằng CPU thực tế sẽ đạt đường lý tưởng.
++Hình 4.2 sử dụng V0 làm baseline và giữ đường lý tưởng S(p)=p. Đây là phép đối chiếu giữa tăng tốc đo được và tăng tốc tỷ lệ với số thread, không phải dự báo rằng CPU thực tế sẽ đạt đường lý tưởng.
+ 
+ ![Hình 4.2. Speedup theo số thread so với S(p)=p](results/figures/speedup_vs_threads.png){width=15.5}
+ 
+-Hai thread đạt speedup 1,902–1,914× ở năm size, khá gần 2×. Bốn thread đạt 3,557× ở 1 MiB và 3,779× ở 256 MiB; các size 4 và 16 MiB thấp hơn, lần lượt 3,090× và 3,486×, đồng thời có variance lớn hơn ở cấu hình bốn thread.
+-
+-Ở 16 thread, speedup tăng theo workload từ 3,004× tại 1 MiB, 5,502× tại 4 MiB, 5,680× tại 16 MiB, 6,051× tại 64 MiB đến 6,849× tại 256 MiB. Giá trị cuối là maximum measured speedup của dataset. Kết quả cho thấy input lớn khai thác nhiều thread hữu ích hơn, nhưng mọi cấu hình multi-thread vẫn dưới tuyến tính.
+-
+-Đối với 1 MiB, S(4)=3,557 lớn hơn S(8)=3,506 và S(16)=3,004. Vì vậy quan hệ “thêm thread làm speedup tăng” không đúng cho mọi size của thí nghiệm. Quan sát này được giữ nguyên, không loại bỏ để làm đường scaling thuận lợi hơn.
+-
+-Ở 256 MiB, tăng từ tám lên 16 thread nâng speedup từ 4,824× lên 6,849×. Nếu scaling tuyến tính theo bước tăng này, runtime cần giảm một nửa; thực tế runtime chỉ giảm từ 538,413 xuống 379,237 ms. V1 vẫn nhanh hơn về tuyệt đối nhưng lợi ích bổ sung trên mỗi worker giảm.
++Hai thread đạt speedup 1,652–2,026× trên năm size, thay vì gần một mức cố định. Bốn thread đạt 2,573× tại 1 MiB, 3,144× tại 4 MiB, 3,949× tại 16 MiB, 3,571× tại 64 MiB và 3,267× tại 256 MiB. Tải 16 MiB gần tuyến tính nhất ở hai/bốn thread trong lần đo này; tăng dung lượng không bảo đảm speedup tăng.
++
++Ở 16 thread, speedup lần lượt là 3,715×; 5,266×; 6,650×; 6,215× và 5,941× với các size 1, 4, 16, 64 và 256 MiB. Maximum measured speedup là 6,650× tại 16 MiB/16 thread. Đỉnh tăng tốc không còn ở workload lớn nhất; các cấu hình 64 và 256 MiB vẫn nhanh hơn V0 đáng kể nhưng có speedup thấp hơn 16 MiB.
++
++Với 16 MiB, OMP2 cho S(2)=2,026 và efficiency 101,30%; OMP1 cũng cho S(1)=1,015. Đây là các tỷ số mean hơi vượt đường tuyến tính, được giữ nguyên. CV của V0 tại size này là 6,985%, so với 1,066% ở OMP2 và 0,721% ở OMP1. Do chưa kiểm soát thứ tự đo, frequency hoặc tải nền, kết quả không chứng minh một cơ chế tăng tốc siêu tuyến tính; baseline biến thiên có thể ảnh hưởng tỷ số.
++
++Ở 1 MiB, S(4)=2,573 < S(8)=3,220 < S(16)=3,715; không còn quan sát mean speedup giảm sau bốn thread như dữ liệu trước. Ngược lại, tại 4 MiB, S(4)=3,144 và S(8)=3,162 gần bằng nhau; thêm bốn worker chỉ mang lại thay đổi nhỏ trong mean so với độ biến thiên của hai cấu hình.
++
++Ở 256 MiB, tăng từ tám lên 16 thread nâng speedup từ 4,492× lên 5,941×. Runtime giảm từ 438,565 xuống 331,550 ms, chưa đạt giảm một nửa. V1 vẫn nhanh hơn về tuyệt đối nhưng lợi ích bổ sung trên mỗi worker giảm; các cấu hình 8/16 thread đều cách xa đường lý tưởng.
+ 
+ Độc lập dữ liệu là điều kiện cho phép parallelization, không phải bảo đảm linear speedup. Chương trình còn phải trả chi phí runtime và dùng chung tài nguyên CPU/cache/memory; năng lực của các thread cũng không đồng nhất. Không khớp mô hình Amdahl để suy ra parallel fraction vì những tác động này chưa được đo riêng.
+ 
+ ## 4.4 Parallel efficiency và throughput
+ 
+-Hình 4.3 chuẩn hóa speedup theo actual thread count. Các đường cho thấy hai thread có efficiency gần 95% trên toàn bộ ma trận; khi p tăng, efficiency giảm rõ dù một số workload vẫn rút ngắn runtime.
++Hình 4.3 chuẩn hóa speedup theo actual thread count. Efficiency ở hai thread nằm trong khoảng 82,59–101,30%; khi p tăng lên 8/16, efficiency giảm rõ dù mean runtime tiếp tục cải thiện. Giá trị hơi vượt 100% tại 16 MiB được diễn giải cùng biến thiên baseline ở mục 4.3.
+ 
+ ![Hình 4.3. Parallel efficiency và lợi ích giảm dần ở p cao](results/figures/efficiency_vs_threads.png){width=15.5}
+ 
+-Với 256 MiB, efficiency tại 2, 4, 8 và 16 thread lần lượt là 95,27%, 94,47%, 60,31% và 42,81%. Bốn thread vẫn gần tuyến tính đối với workload này. Từ tám thread, số worker bổ sung không tạo mức tăng tốc tương xứng, nên efficiency giảm trong khi throughput tổng tăng.
+-
+-Đầu vào nhỏ bộc lộ giới hạn rõ hơn. Với 1 MiB, efficiency giảm từ 88,93% ở bốn thread xuống 43,83% ở tám thread và 18,78% ở 16 thread. Cấu hình 16 thread không chỉ có efficiency thấp mà còn có mean runtime lớn hơn bốn thread. Vì vậy sử dụng toàn bộ hardware threads không đồng nghĩa lựa chọn phù hợp cho mọi workload.
+-
+-Trong các size 4–256 MiB, efficiency ở 16 thread nằm từ 34,39% đến 42,81%. Workload lớn giữ được tỷ lệ hữu ích cao hơn, nhưng vẫn thấp hơn 50% tại 16 thread trong ma trận đo. Đây là mô tả hiệu quả chuẩn hóa của scaling, không phải phần trăm CPU utilization hoặc tỷ lệ thời gian thread thực sự bận.
+-
+-Throughput bổ sung góc nhìn xử lý byte stream. Hình 4.4 cho thấy V0 quanh 98 MiB/s và OMP1 quanh 94 MiB/s ở các size; hai thread đạt khoảng 188 MiB/s. Nhiều thread hơn đem lại throughput cao hơn rõ nhất khi input lớn.
++Với 256 MiB, efficiency tại 2, 4, 8 và 16 thread lần lượt là 82,59%, 81,67%, 56,14% và 37,13%. Từ tám thread, số worker bổ sung không tạo mức tăng tốc tương xứng, nên efficiency giảm trong khi throughput tổng tăng.
++
++Với 1 MiB, efficiency giảm từ 64,33% ở bốn thread xuống 40,25% ở tám thread và 23,22% ở 16 thread. Trong lần đo này, OMP16 có mean runtime nhỏ nhất nhưng efficiency thấp nhất của nhóm. Hai kết luận cùng đúng: thêm worker vẫn rút ngắn thời gian, nhưng hiệu quả chuẩn hóa trên mỗi worker giảm.
++
++Trong các size 4–256 MiB, efficiency ở 16 thread nằm từ 32,91% đến 41,56%, đều dưới 50%; cao nhất tại 16 MiB chứ không phải 256 MiB. Đây là mô tả hiệu quả chuẩn hóa của scaling, không phải phần trăm CPU utilization hoặc tỷ lệ thời gian thread thực sự bận.
++
++Throughput bổ sung góc nhìn xử lý byte stream. Hình 4.4 cho thấy V0 đạt 117,811–129,961 MiB/s, OMP1 đạt 111,047–119,204 MiB/s và OMP2 đạt 214,697–237,859 MiB/s. Các dải này là mean theo cấu hình; không đồng nhất với thông lượng của một run riêng lẻ.
+ 
+ ![Hình 4.4. Throughput của AES-CTR theo số thread](results/figures/throughput_vs_threads.png){width=15.5}
+ 
+-Mean throughput lớn nhất là 675,723 MiB/s tại 256 MiB/16 thread. Một raw sample đạt 787,776 MiB/s, nhưng giá trị riêng lẻ đó không được dùng làm headline của cấu hình. Báo cáo sử dụng mean trên mười runs để giữ phương pháp tổng hợp nhất quán.
+-
+-Ở 1 MiB, mean throughput OMP16 là 357,204 MiB/s, nhỉnh hơn OMP4 với 351,890 MiB/s, dù mean runtime OMP4 thấp hơn. Đây là hệ quả trung bình các throughput theo run kết hợp variance cao của OMP16; không thể dùng con số throughput đó để đổi kết luận về cấu hình có mean runtime tốt nhất.
+-
+-Efficiency và throughput trả lời hai câu hỏi khác nhau. Throughput mô tả lượng dữ liệu hoàn thành trên mỗi giây; efficiency đánh giá mức tăng tốc chuẩn hóa theo số worker. Cấu hình 16 thread của 256 MiB đạt throughput cao nhất nhưng efficiency 42,81%, nên đánh đổi là thời gian hoàn thành ngắn hơn với lợi ích giảm dần trên tài nguyên bổ sung.
++Mean throughput lớn nhất là 805,381 MiB/s tại 64 MiB/16 thread; cấu hình có speedup lớn nhất lại là 16 MiB/16 thread. Speedup phụ thuộc baseline V0 cùng size, nên hai cực trị không bắt buộc trùng nhau. Một raw sample tại 256 MiB/16 thread đạt 826,492 MiB/s, nhưng không được dùng thay cho mean của cấu hình đó là 776,414 MiB/s.
++
++Ở 4 MiB, mean throughput OMP4 là 383,843 MiB/s, nhỉnh hơn OMP8 với 381,758 MiB/s, dù mean runtime OMP8 thấp hơn nhẹ. Đây là hệ quả trung bình các throughput theo run thay vì lấy nghịch đảo mean runtime, kết hợp độ biến thiên cao. Không dùng thứ hạng throughput này để đổi kết luận về mean runtime.
++
++Efficiency và throughput trả lời hai câu hỏi khác nhau. Throughput mô tả lượng dữ liệu hoàn thành trên mỗi giây; efficiency đánh giá mức tăng tốc chuẩn hóa theo số worker. Cấu hình 64 MiB/16 thread đạt mean throughput cao nhất nhưng efficiency chỉ 38,84%, thể hiện lợi ích giảm dần trên tài nguyên bổ sung.
+ 
+ ## 4.5 Overhead, workload granularity và giới hạn diễn giải
+ 
+-**Overhead có bằng chứng đo trực tiếp.** OMP1 chậm hơn dedicated V0 ở mọi size, với phần tăng thời gian 3,961–4,749%. Tại 1, 4, 16, 64 và 256 MiB, mức overhead lần lượt là 4,749%, 4,437%, 4,506%, 3,961% và 4,686%. Chi phí tương đối không giảm đơn điệu khi input lớn hơn, nên không kết luận rằng overhead một thread liên tục biến mất theo size.
+-
+-Sai khác OMP1/V0 bao gồm tác động của đường thực thi V1: vào/ra parallel region, ghi nhận team, work sharing, barrier và loop control. Nó không tách riêng số milliseconds của scheduler hoặc barrier. Có thể xác nhận runtime có chi phí tổng hợp, nhưng không gán toàn bộ chênh lệch cho một thành phần khi chưa có profiling.
+-
+-**Granularity phụ thuộc lượng công việc trên mỗi thread.** Một iteration chỉ xử lý 16 byte, nhưng omp for phân phối nhiều iterations liên tiếp cho mỗi worker; không tạo một thread mới cho từng block. Với 1 MiB, tăng p quá cao làm giảm lượng AES hữu ích trên mỗi thread, trong khi vẫn phải thực hiện region setup và synchronization. Kết quả runtime xấu đi sau bốn thread phù hợp với overhead trở nên đáng kể đối với tải nhỏ, nhưng chưa cô lập nguyên nhân duy nhất.
+-
+-Input 256 MiB cung cấp nhiều block cho mỗi worker hơn và tiếp tục cải thiện runtime đến 16 thread. Điều này phù hợp với việc amortize chi phí tổ chức song song trên nhiều computation. Tuy nhiên overhead OMP1 không biến mất và efficiency OMP16 vẫn giảm; lợi ích của workload lớn được khẳng định từ các curves đo được, không từ giả định chi phí cố định bằng một con số chưa đo.
++**Chênh lệch OMP1/V0 không đồng nhất ở mọi size.** Tại 1, 4, 16, 64 và 256 MiB, tỷ lệ (T_OMP1/T_seq − 1) lần lượt là 11,434%, 6,150%, −1,512%, 12,002% và 14,645%. OMP1 chậm hơn ở bốn size nhưng nhanh hơn nhẹ tại 16 MiB. Không còn đủ căn cứ để giữ kết luận cũ rằng OpenMP một thread luôn chậm hơn với overhead gần cố định 4–5%.
++
++Sai khác OMP1/V0 bao gồm tác động của đường thực thi V1: vào/ra parallel region, ghi nhận team, work sharing, barrier và loop control, đồng thời chịu nhiễu đo và biến thiên baseline. Nó không tách riêng số milliseconds của scheduler hoặc barrier. Giá trị âm tại 16 MiB không có nghĩa chi phí runtime âm; cần đo có kiểm soát thêm để cô lập nguyên nhân.
++
++**Granularity phụ thuộc lượng công việc trên mỗi thread.** Một iteration chỉ xử lý 16 byte, nhưng omp for phân phối nhiều iterations liên tiếp cho mỗi worker; không tạo một thread mới cho từng block. Với 1 MiB, tăng p làm giảm lượng AES hữu ích trên mỗi thread trong khi vẫn có region setup và synchronization. Lần đo này mean runtime vẫn giảm đến 16 thread, nhưng S(16)=3,715 và efficiency 23,22% cho thấy lợi ích chuẩn hóa thấp ở tải nhỏ.
++
++Input lớn cung cấp nhiều block hơn trên mỗi worker và đạt speedup OMP16 cao hơn 1 MiB. Tuy nhiên speedup đạt đỉnh tại 16 MiB rồi giảm ở 64/256 MiB, còn chênh lệch OMP1/V0 lớn nhất tại 256 MiB. Vì vậy không suy rằng tăng workload luôn amortize overhead tốt hơn hoặc luôn cải thiện scalability; các curves mô tả kết quả đo của từng cấu hình.
+ 
+ **Kiến trúc CPU là giải thích tương thích, không phải causal proof.** i5-13400F gồm 6 P-core có thể cung cấp 12 logical threads qua Hyper-Threading và 4 E-core cung cấp 4 threads [6]. Vì vậy 16 OpenMP threads không tương đương 16 physical cores có năng lực giống nhau. Heterogeneity, tài nguyên lõi được chia sẻ, runtime overhead và cache/memory contention là những yếu tố có thể làm scaling dưới tuyến tính. Thí nghiệm không kiểm soát affinity, cô lập P/E-core hoặc đo per-core utilization, nên không chứng minh riêng tác động của từng loại core.
+ 
+ Lịch static phân phối lượng iterations gần bằng nhau chứ không đo tốc độ từng worker. Nếu worker kết thúc khác thời điểm, barrier có thể phát sinh thời gian chờ; nếu nhiều worker cạnh tranh cache hoặc tài nguyên lõi, lợi ích của thêm thread có thể giảm. Intel thảo luận những khái niệm load imbalance và scheduling overhead trong hướng dẫn performance [5]. Report chỉ dùng tài liệu này làm cơ sở diễn giải, không đưa số liệu VTune của ứng dụng mẫu vào kết quả project.
+ 
+-**Độ biến thiên giới hạn độ chắc chắn.** CV bằng sample standard deviation chia mean runtime. Giá trị thấp nhất là 0,104859% tại 64 MiB/OMP1, cao nhất là 34,987966% tại 1 MiB/OMP16. Những cấu hình đáng chú ý khác là 4 MiB/OMP4 với 26,792%, 4 MiB/OMP16 với 24,014% và 16 MiB/OMP16 với 16,630%. Mọi sample vẫn được giữ.
+-
+-Ở 256 MiB, CV của V0 là 0,114%, của OMP8 là 4,087% và của OMP16 là 3,340%. Workload lớn ổn định hơn một số cấu hình nhỏ/trung bình, nhưng chưa loại bỏ nhiễu hệ thống. Tần số/turbo, trạng thái nhiệt, OS background activity và thread placement chưa được kiểm soát hoặc ghi riêng theo run.
++**Độ biến thiên giới hạn độ chắc chắn.** CV bằng sample standard deviation chia mean runtime. Giá trị thấp nhất là 0,209519% tại 64 MiB/OMP8, cao nhất là 33,782482% tại 1 MiB/OMP4. Những cấu hình đáng chú ý khác là 4 MiB/OMP4 với 22,733%, 4 MiB/OMP8 với 16,934% và 4 MiB/OMP16 với 24,414%. Mọi sample vẫn được giữ.
++
++Ở 256 MiB, CV của V0 là 0,342%, của OMP8 là 1,941% và của OMP16 là 8,175%; cấu hình 16 thread có mean runtime tốt nhất nhưng biến thiên cao hơn tám thread. Ở 16 MiB, baseline V0 có CV 6,985%, cần lưu ý khi diễn giải speedup hơi vượt tuyến tính tại OMP2. Tần số/turbo, trạng thái nhiệt, OS background activity và thread placement chưa được kiểm soát hoặc ghi riêng theo run.
+ 
+ Thí nghiệm không có hardware counters, cache-miss/bandwidth measurements hay VTune profiling. Không thể xác nhận memory bandwidth saturation, barrier wait cụ thể hoặc scheduling overhead riêng; parallel efficiency không thay thế CPU utilization. Cấu hình chạy theo thứ tự cố định và chỉ có mười samples, nên bảng “best observed” là kết quả mô tả của ma trận hiện có.
+ 
+-Kết quả thực nghiệm đủ để xác nhận lợi ích block-level parallelism và các giới hạn strong scaling: V1 nhanh hơn đáng kể khi đủ workload; overhead một thread tồn tại; input nhỏ không hưởng lợi từ mọi mức p; throughput tăng nhưng efficiency giảm ở p cao. Chúng chưa đủ để quy speedup 6,849× cho một nguyên nhân phần cứng đơn lẻ hoặc xác lập số thread tối ưu phổ quát.
++Kết quả thực nghiệm xác nhận lợi ích block-level parallelism: V1 tại 2–16 thread nhanh hơn V0 ở mọi size đã đo, còn lợi ích bổ sung giảm ở p cao. Maximum speedup 6,650× và maximum mean throughput 805,381 MiB/s xuất hiện ở hai size khác nhau. Những bằng chứng này chưa đủ để quy kết một nguyên nhân phần cứng đơn lẻ hoặc xác lập số thread tối ưu phổ quát.
+ 
+ # CHƯƠNG 5. RGB DEMO, KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+ 
+ ## 5.1 RGB demonstration
+ 
+-Ảnh data/input/test.png được decode thành RGB byte stream trước khi mã hóa. Ảnh có kích thước 1086 × 1448, ba channels, tương ứng 1.572.528 pixels và 4.717.584 byte. Số khối CTR là 294.849. AES không xử lý container PNG nén hoặc metadata ảnh trong demo.
+-
+-EQ: PNG → decode RGB → AES-CTR → ciphertext → AES-CTR → recovered RGB
++Ảnh đầu vào mới là data/input/waterfall.jpg, kích thước 1600 × 900, ba channels RGB, tương ứng 1.440.000 pixels và 4.320.000 byte sau decode. Module ảnh C++ chỉ đọc PNG, nên JPEG được decode và lưu lossless thành data/input/waterfall_rgb.png trước khi chạy demo. Kiểm tra độc lập xác nhận ảnh trung gian giữ nguyên toàn bộ decoded RGB bytes. Số khối CTR là 270.000; AES xử lý byte stream RGB, không xử lý container JPEG/PNG nén hoặc metadata ảnh trong demo.
++
++EQ: RGB từ JPEG → AES-CTR → ciphertext → AES-CTR → recovered RGB
+ 
+ Mỗi pixel có ba byte, trong khi AES block có 16 byte. Biên block không cần trùng biên pixel vì transform làm việc trên byte stream. Giải mã khôi phục toàn bộ bytes trước khi diễn giải lại thành RGB; chương trình không song song theo hàng ảnh hoặc theo channels.
+ 
+-Hình 5.1 sử dụng composite artifact hiện có. Panel giữa ánh xạ trực tiếp mỗi ba ciphertext bytes thành R, G, B, không normalize, recolor, noise injection hoặc shuffle pixel. Nó là trực quan hóa ciphertext trong một PNG mới, không phải một container PNG bị mã hóa có thể mở trực tiếp.
+-
+-![Hình 5.1. Original, ciphertext visualization và recovered RGB](results/demo/rgb_demo_comparison.png){width=15.5}
++Hình 5.1 sử dụng composite artifact mới của ảnh waterfall. Panel giữa ánh xạ trực tiếp mỗi ba ciphertext bytes thành R, G, B, không normalize, recolor, noise injection hoặc shuffle pixel. Nó là trực quan hóa ciphertext trong một PNG mới, không phải một container PNG bị mã hóa có thể mở trực tiếp.
++
++![Hình 5.1. Original, ciphertext visualization và recovered RGB](docs/report/assets/waterfall_rgb_comparison_report.png){width=15.5}
+ 
+ Panel recovered trùng original về decoded RGB. Hình ciphertext mất cấu trúc không gian dễ nhận thấy, nhưng visual randomness không phải bằng chứng cryptographic security. Bằng chứng đúng đắn được lấy từ so sánh byte, metrics và hash, không chỉ từ quan sát hình.
+ 
+ ## 5.2 Kết quả correctness của ảnh
+ 
+-Artifact demo xác nhận ciphertext V1 bằng V0 ở 1, 2, 4, 8 và 16 thread; actual team sizes bằng requested. Sau giải mã, mismatched RGB bytes bằng 0, mismatched pixels bằng 0, MSE bằng 0 và PSNR là infinity. SHA-256 của original và recovered RGB buffers cùng giá trị 61ec18501b6e71360705ea01db22928d1ae696466dd961bdad801b15d909bcee.
++Artifact demo xác nhận ciphertext V1 bằng V0 ở 1, 2, 4, 8 và 16 thread; actual team sizes bằng requested. Sau giải mã, mismatched RGB bytes bằng 0, mismatched pixels bằng 0, MSE bằng 0 và PSNR là infinity. SHA-256 của original và recovered RGB buffers cùng giá trị db5b9bec605ebdcd0c5eeb6926885652c9f07beb9ad7ae0804e2c1cd31b196d0.
+ 
+ Hash được tính trên decoded bytes, không phải file container PNG; việc encoder hoặc metadata làm khác bytes của PNG không thay đổi tiêu chí recovery. Bộ đệm ciphertext khác plaintext, trong khi recovered bằng original byte-for-byte. Các kiểm tra này liên kết demo ảnh với correctness của transform đã đánh giá ở Chương 3.
+ 
+-Thời gian demo là quan sát một ảnh đơn lẻ, không có ma trận warm-up/repetition chính thức. Report không thêm timing demo vào CSV hoặc dùng nó để suy ra speedup mới. Kết quả scalability tiếp tục dựa trên dataset 300 samples của Chương 4.
++Trong phép chạy demo cuối với tám thread, thời gian mã hóa tuần tự là 36,468 ms; mã hóa và giải mã OpenMP lần lượt 10,156 ms và 9,460 ms. Đây là quan sát một ảnh đơn lẻ, không có ma trận warm-up/repetition chính thức. Không thêm các timing này vào CSV benchmark hoặc dùng chúng để kết luận scalability; kết quả Chương 4 dựa trên 300 samples với input tổng hợp.
++
++Ngoài demo RGB, hai CLI xử lý tệp nhị phân cũng mã hóa/giải mã trực tiếp waterfall.jpg (791.417 byte). Ciphertext tuần tự và OpenMP giống nhau; cả hai tệp JPEG khôi phục bằng tệp nguồn từng byte. Đây là kiểm chứng riêng cho container JPEG, khác với kiểm chứng decoded RGB và PNG trực quan hóa ở trên.
+ 
+ ## 5.3 Kết luận
+ 
+@@ -337,7 +341,7 @@
+ 
+ Implementation sử dụng parallel và num_threads để tạo team; default(none) làm data sharing tường minh; single cùng omp_get_num_threads() ghi nhận cấu hình thực tế; omp for schedule(static) phân phối workload gần đồng đều. Phân tích data dependency và bộ kiểm thử xác nhận ciphertext tuần tự/song song bằng nhau, không cần lock, critical hoặc atomic trong computational hot loop.
+ 
+-Lợi ích hiệu năng phụ thuộc workload. Hai thread đạt khoảng 1,90× speedup và gần 95% efficiency. Maximum measured speedup là 6,849× tại 256 MiB/16 thread; maximum mean throughput là 675,723 MiB/s. Cấu hình đó vẫn có efficiency 42,81%, thể hiện lợi ích giảm dần khi bổ sung thread. Input 1 MiB có mean runtime tốt nhất ở bốn thread, nên sử dụng thêm worker không luôn có lợi.
++Lợi ích hiệu năng phụ thuộc workload. Hai thread đạt 1,652–2,026× speedup; trường hợp hơi vượt 2× cần đọc cùng biến thiên baseline. Maximum measured speedup là 6,650× tại 16 MiB/16 thread, còn maximum mean throughput là 805,381 MiB/s tại 64 MiB/16 thread. OMP16 có mean runtime thấp nhất ở cả năm size, nhưng efficiency chỉ 23,22–41,56%; đây là cấu hình tốt nhất quan sát được trong ma trận, không phải số thread tối ưu cho mọi input. Chênh lệch OMP1/V0 thay đổi theo size và có một giá trị âm nhỏ, nên không quy toàn bộ sai khác cho overhead runtime.
+ 
+ Sub-linear scaling phù hợp với runtime/synchronization overhead, resource contention và năng lực worker không đồng nhất trên CPU hybrid. Những yếu tố này chưa được cô lập bằng profiling, nên kết quả không chứng minh riêng nguyên nhân P/E-core hoặc memory bandwidth. Demo RGB khôi phục chính xác mọi byte, hoàn thành yêu cầu correctness trên dữ liệu ảnh thực.
+ 
