@@ -261,6 +261,23 @@ project's own AES-CTR functions, `web/server.py` relays the results, and
 `web/static/` is the page. Live results show the median of the measured runs and
 never modify the recorded benchmark dataset, which the page shows separately.
 
+Side-by-side replay: the sequential version encrypts from top to bottom, while
+each OpenMP thread encrypts its own band of the image.
+
+![Replay of the sequential and 4-thread runs](docs/web_demo/replay.png)
+
+Runtime and speedup for each thread count:
+
+![Runtime and speedup charts](docs/web_demo/charts.png)
+
+Correctness check: identical ciphertexts and exact recovery after decryption:
+
+![Original, encrypted and decrypted image](docs/web_demo/correctness.png)
+
+These screenshots show one live run on an Intel Core i5-1135G7 (4 cores, 8
+threads) with the 4.1 MiB sample image. Results vary between runs and machines;
+they are not part of the recorded benchmark dataset.
+
 ## Standards and test vectors
 
 - [NIST FIPS 197: Advanced Encryption Standard](https://doi.org/10.6028/NIST.FIPS.197-upd1)
