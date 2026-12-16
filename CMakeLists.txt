@@ -90,6 +90,9 @@ target_link_libraries(
     PRIVATE crypto_core_omp image_core project_options
 )
 
+add_executable(aes_web_bench apps/web_bench.cpp)
+target_link_libraries(aes_web_bench PRIVATE crypto_core_omp project_options)
+
 set(AES_BENCHMARK_COMPILE_FLAGS
     "${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_RELEASE} -std=c++17"
 )

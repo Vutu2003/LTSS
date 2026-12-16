@@ -246,6 +246,21 @@ Fixed key/counter values are for deterministic academic experiments only. A
 real AES-CTR system must never reuse a key and counter/nonce sequence for
 independent plaintexts.
 
+## Web demo
+
+A local page (Vietnamese UI) that compares the sequential and OpenMP versions
+live on an uploaded image or video file, or on 1-256 MiB of generated data:
+
+```bash
+./web/run.sh              # then open http://127.0.0.1:8765
+./web/run.sh --port 9000  # use another port
+```
+
+It needs only the C++ toolchain and Python 3. `apps/web_bench.cpp` times the
+project's own AES-CTR functions, `web/server.py` relays the results, and
+`web/static/` is the page. Live results show the median of the measured runs and
+never modify the recorded benchmark dataset, which the page shows separately.
+
 ## Standards and test vectors
 
 - [NIST FIPS 197: Advanced Encryption Standard](https://doi.org/10.6028/NIST.FIPS.197-upd1)

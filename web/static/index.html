@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AES-CTR: tuần tự và song song</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Mã hóa ảnh AES-128-CTR: tuần tự và song song</h1>
+    <p>Mỗi lần đo chạy trực tiếp code C++/OpenMP của dự án trên máy này. <span id="machine"></span></p>
+  </header>
+
+  <form id="form" class="card controls">
+    <fieldset>
+      <legend>Dữ liệu</legend>
+      <div class="chips" id="source">
+        <label><input type="radio" name="source" value="image" checked><span>Ảnh</span></label>
+        <label><input type="radio" name="source" value="video"><span>Video</span></label>
+        <label><input type="radio" name="source" value="1"><span>1 MiB</span></label>
+        <label><input type="radio" name="source" value="4"><span>4 MiB</span></label>
+        <label><input type="radio" name="source" value="16"><span>16 MiB</span></label>
+        <label><input type="radio" name="source" value="64"><span>64 MiB</span></label>
+        <label><input type="radio" name="source" value="256"><span>256 MiB</span></label>
+      </div>
+      <p class="hint" id="fileRow"><label class="file"><input type="file" id="file" accept="image/*"><span>Chọn ảnh khác</span></label> <span id="fileName">Ảnh mẫu của dự án</span></p>
+      <p class="hint" id="videoRow" hidden><label class="file"><input type="file" id="videoFile" accept="video/*"><span>Chọn video</span></label> <span id="videoName">Chưa chọn (tối đa 256 MiB)</span></p>
+      <p class="hint" id="sizeRow" hidden>Dữ liệu ngẫu nhiên do chương trình tự tạo, không phải ảnh.</p>
+    </fieldset>
+    <fieldset>
+      <legend>Số luồng OpenMP</legend>
+      <div class="chips" id="threads"></div>
+    </fieldset>
+    <fieldset>
+      <legend>Số lần đo</legend>
+      <div class="chips">
+        <label><input type="radio" name="runs" value="3"><span>3</span></label>
+        <label><input type="radio" name="runs" value="5" checked><span>5</span></label>
+        <label><input type="radio" name="runs" value="10"><span>10</span></label>
+      </div>
+    </fieldset>
+    <button type="submit" id="run">Chạy so sánh</button>
+    <div class="status" role="status"><progress id="progress" max="1" value="0" hidden></progress><span id="status"></span></div>
+  </form>
+
+  <section id="live" hidden>
+    <div class="card headline">
+      <div class="hero"><strong id="speedup"></strong><span id="speedupNote"></span></div>
+      <dl id="tiles"></dl>
+    </div>
+
+    <div class="card">
+      <div class="cardhead">
+        <h2>Phát lại</h2>
+        <div class="chips" id="raceThreads" role="group" aria-label="Số luồng ở bên song song"></div>
+        <button type="button" class="quiet" id="replay">Phát lại</button>
+      </div>
+      <div class="race">
+        <figure><figcaption><b>Tuần tự</b><span id="seqClock"></span></figcaption><canvas id="seqCanvas"></canvas></figure>
+        <figure><figcaption><b id="parName"></b><span id="parClock"></span></figcaption><canvas id="parCanvas"></canvas></figure>
+      </div>
+      <p class="hint" id="raceNote"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h2>Thời gian mã hóa (ms, trung vị)</h2><div id="liveTime"></div></div>
+      <div class="card"><h2>Tăng tốc so với bản tuần tự</h2><div id="liveSpeedup"></div></div>
+    </div>
+
+    <div class="card">
+      <h2>Kiểm tra đúng đắn</h2>
+      <ul class="checks" id="checks"></ul>
+      <div class="thumbs" id="thumbs">
+        <figure><canvas id="tPlain"></canvas><video id="vPlain" controls muted playsinline hidden></video><figcaption>Bản gốc</figcaption></figure>
+        <figure><canvas id="tCipher"></canvas><figcaption>Sau mã hóa</figcaption></figure>
+        <figure><canvas id="tRecovered"></canvas><video id="vRecovered" controls muted playsinline hidden></video><figcaption>Sau giải mã</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="card"><h2>Bảng số liệu</h2><div class="scroll" id="liveTable"></div></div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="cardhead"><h2>Kết quả đã ghi trong báo cáo</h2><div class="chips" id="recordedSize"></div></div>
+      <p class="hint" id="recordedNote"></p>
+      <div class="grid2">
+        <div><h3>Thời gian mã hóa (ms, trung bình)</h3><div id="recTime"></div></div>
+        <div><h3>Tăng tốc so với bản tuần tự</h3><div id="recSpeedup"></div></div>
+      </div>
+      <div class="scroll" id="recTable"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Vì sao song song hóa được?</h2>
+    <p>Chế độ CTR chia dữ liệu thành các khối 16 byte. Khối thứ <i>i</i> chỉ cần khóa và bộ đếm <code>Counter₀ + i</code>, không cần kết quả của khối trước:</p>
+    <pre>C[i] = P[i] XOR AES(K, Counter₀ + i)</pre>
+    <p>Vì vậy OpenMP với <code>schedule(static)</code> chia dãy khối thành các đoạn liền nhau, mỗi luồng xử lý một đoạn và ghi vào vùng nhớ riêng nên không cần khóa đồng bộ. Tăng tốc thường dừng lại quanh số nhân vật lý: các luồng siêu phân luồng dùng chung bộ tính toán của một nhân, và xung nhịp giảm khi mọi nhân cùng chạy.</p>
+  </section>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
